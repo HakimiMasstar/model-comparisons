@@ -252,30 +252,12 @@
 
         async function loadImages() {
             try {
-                const response = await fetch('./images/');
-                const text = await response.text();
-
-                // Parse HTML directory listing
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(text, 'text/html');
-                const links = doc.querySelectorAll('a');
-
-                images = [];
-                links.forEach(link => {
-                    const href = link.getAttribute('href');
-                    // Look for comparison images
-                    if (href && href.includes('_comparison.') &&
-                        (href.endsWith('.jpg') || href.endsWith('.jpeg') || href.endsWith('.png'))) {
-                        images.push(href);
-                    }
-                });
-
-                // Sort images
-                images.sort();
-
+                const response = await fetch('./images.json');
+                images = await response.json();
                 console.log(`Loaded ${images.length} comparison images`);
             } catch (error) {
                 console.error('Error loading images:', error);
+                images = [];
             }
         }
 
