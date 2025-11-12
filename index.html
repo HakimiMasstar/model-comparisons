@@ -234,6 +234,27 @@
         let images = [];
         let currentIndex = 0;
         let csvData = null;
+        let imageCache = {};
+
+        // Preload image
+        function preloadImage(imageName) {
+            if (!imageName || imageCache[imageName]) return;
+
+            const img = new Image();
+            img.src = `./images/${imageName}`;
+            imageCache[imageName] = img;
+        }
+
+        // Preload adjacent images
+        function preloadAdjacentImages() {
+            // Preload next 3 and previous 3 images
+            for (let i = -3; i <= 3; i++) {
+                const idx = currentIndex + i;
+                if (idx >= 0 && idx < images.length) {
+                    preloadImage(images[idx]);
+                }
+            }
+        }
 
         // Load images and CSV on page load
         window.onload = async function() {
@@ -244,6 +265,7 @@
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('viewer').style.display = 'block';
                 displayImage();
+                preloadAdjacentImages();
             } else {
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('no-data').style.display = 'block';
@@ -299,8 +321,9 @@
 
             const imageName = images[currentIndex];
 
-            // Display image
-            document.getElementById('comparison-image').src = `./images/${imageName}`;
+            // Display image (use cached if available)
+            const imgElement = document.getElementById('comparison-image');
+            imgElement.src = `./images/${imageName}`;
             document.getElementById('current-image-name').textContent = imageName;
 
             // Update stats
@@ -318,6 +341,9 @@
             // Update navigation buttons
             document.getElementById('prev-btn').disabled = currentIndex === 0;
             document.getElementById('next-btn').disabled = currentIndex === images.length - 1;
+
+            // Preload adjacent images for smooth navigation
+            preloadAdjacentImages();
         }
 
         function getImageStats(imageName) {
